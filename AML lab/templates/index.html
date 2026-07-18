@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linear Regression — Two Features</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=JetBrains+Mono:wght@400;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --paper: #fbf8f1;
+      --ink: #1a1613;
+      --ink-soft: #4a423b;
+      --accent: #c2410c;
+      --accent-soft: #fed7aa;
+      --border: #d6cfbf;
+      --success: #166534;
+      --error: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter Tight', system-ui, sans-serif;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(194,65,12,0.06), transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(22,101,52,0.05), transparent 40%);
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 48px 32px 80px;
+    }
+    header.top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 40px;
+    }
+    header.top .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-weight: 500;
+      font-size: 44px;
+      line-height: 1.1;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.02em;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    p.lead {
+      font-size: 15px;
+      color: var(--ink-soft);
+      max-width: 640px;
+      line-height: 1.55;
+      margin: 0 0 32px 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 28px;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.02), 0 8px 24px -12px rgba(60,50,30,0.08);
+    }
+    .card h2 {
+      font-family: 'Fraunces', serif;
+      font-weight: 500;
+      font-size: 22px;
+      margin: 0 0 6px 0;
+    }
+    .card .hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-soft);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin: 18px 0 6px 0;
+      color: var(--ink);
+    }
+    label small {
+      color: var(--ink-soft);
+      font-weight: 400;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      margin-left: 6px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(194,65,12,0.15);
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: 'Inter Tight', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button.primary {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    button.primary:hover { background: var(--accent); border-color: var(--accent); }
+    button.secondary {
+      background: transparent;
+      color: var(--ink);
+    }
+    button.secondary:hover { background: var(--ink); color: var(--paper); }
+    button.ghost {
+      background: transparent;
+      color: var(--ink-soft);
+      border-color: var(--border);
+    }
+    button.ghost:hover { color: var(--accent); border-color: var(--accent); }
+
+    .result-block {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px dashed var(--border);
+    }
+    .equation {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      background: var(--accent-soft);
+      color: #7c2d12;
+      padding: 14px 18px;
+      border-radius: 4px;
+      margin: 12px 0 20px 0;
+      display: inline-block;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .stat {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 4px;
+    }
+    .stat .k {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+    }
+    .stat .v {
+      font-family: 'Fraunces', serif;
+      font-size: 24px;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+    table.pred {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+    table.pred th, table.pred td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    table.pred th {
+      font-family: 'Inter Tight', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+    .plot-wrap {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 4px;
+      margin-top: 16px;
+    }
+    .plot-wrap img { width: 100%; display: block; }
+    .error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--error);
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    footer {
+      margin-top: 60px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-soft);
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header class="top">
+    <div>
+      <span class="tag">— ML Assignment · Regression Lab</span>
+    </div>
+    <div class="tag">Flask · NumPy · Matplotlib</div>
+  </header>
+
+  <h1>Simple Linear <em>Regression</em><br/>on Two Feature Datasets.</h1>
+  <p class="lead">
+    Enter two numeric datasets (Feature&nbsp;1 as X, Feature&nbsp;2 as Y). Click
+    <strong>Submit</strong> to compute the line of regression (y&nbsp;=&nbsp;m·x&nbsp;+&nbsp;c),
+    <strong>Visualize</strong> to see RMSE, MSE, MAE, R² and the trend graph, or
+    <strong>Reset</strong> to clear the inputs.
+  </p>
+
+  <div class="grid">
+
+    <!-- INPUT FORM -->
+    <div class="card">
+      <h2>Input Datasets</h2>
+      <div class="hint">Comma or space separated numbers</div>
+
+      <form method="POST" action="submit" id="regression-form">
+        <label>Feature 1 (X) <small>example: 1, 2, 3, 4</small></label>
+        <input type="text"
+               name="x_values"
+               value="{{ x_text }}"
+               placeholder="1, 2, 3, 4"
+               data-testid="feature-x-input"
+               required>
+
+        <label>Feature 2 (Y) <small>example: 2, 3, 5, 4</small></label>
+        <input type="text"
+               name="y_values"
+               value="{{ y_text }}"
+               placeholder="2, 3, 5, 4"
+               data-testid="feature-y-input"
+               required>
+
+        <div class="btn-row">
+          <button type="submit"
+                  class="primary"
+                  formaction="submit"
+                  data-testid="submit-btn">Submit</button>
+
+          <button type="submit"
+                  class="secondary"
+                  formaction="visualize"
+                  data-testid="visualize-btn">Visualize</button>
+
+          <button type="submit"
+                  class="ghost"
+                  formaction="reset"
+                  formnovalidate
+                  data-testid="reset-btn">Reset</button>
+        </div>
+      </form>
+
+      {% if error %}
+        <div class="error" data-testid="error-message">⚠ {{ error }}</div>
+      {% endif %}
+    </div>
+
+    <!-- OUTPUT CARD -->
+    <div class="card" data-testid="output-card">
+      <h2>Result</h2>
+      <div class="hint">
+        {% if action == "submit" %}Line of Regression{% elif action == "visualize" %}Metrics &amp; Trend Graph{% else %}Awaiting input…{% endif %}
+      </div>
+
+      {% if not result and not error %}
+        <p style="color:var(--ink-soft); font-size:14px; line-height:1.6; margin-top:8px;">
+          Fill both datasets on the left and press one of the actions.
+          <br/><br/>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:12px;">
+            • <strong>Submit</strong> &rarr; line equation + predicted values<br/>
+            • <strong>Visualize</strong> &rarr; RMSE, MSE, MAE, R² + regression plot<br/>
+            • <strong>Reset</strong> &rarr; clear both fields
+          </span>
+        </p>
+      {% endif %}
+
+      {% if result and action == "submit" %}
+        <div class="result-block">
+          <div class="hint">Regression equation</div>
+          <div class="equation" data-testid="equation-output">{{ result.equation }}</div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="k">Slope (m)</div>
+              <div class="v" data-testid="slope-value">{{ "%.4f"|format(result.slope) }}</div>
+            </div>
+            <div class="stat">
+              <div class="k">Intercept (c)</div>
+              <div class="v" data-testid="intercept-value">{{ "%.4f"|format(result.intercept) }}</div>
+            </div>
+          </div>
+
+          <div class="hint" style="margin-top:20px;">Predicted values</div>
+          <table class="pred" data-testid="prediction-table">
+            <thead>
+              <tr><th>X</th><th>Y (actual)</th><th>Ŷ (predicted)</th></tr>
+            </thead>
+            <tbody>
+              {% for row in result.table %}
+                <tr>
+                  <td>{{ row[0] }}</td>
+                  <td>{{ row[1] }}</td>
+                  <td>{{ row[2] }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+
+      {% if result and action == "visualize" %}
+        <div class="result-block">
+          <div class="hint">Regression equation</div>
+          <div class="equation" data-testid="equation-output">{{ result.equation }}</div>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="k">MSE</div>
+              <div class="v" data-testid="mse-value">{{ "%.4f"|format(result.metrics.MSE) }}</div>
+            </div>
+            <div class="stat">
+              <div class="k">RMSE</div>
+              <div class="v" data-testid="rmse-value">{{ "%.4f"|format(result.metrics.RMSE) }}</div>
+            </div>
+            <div class="stat">
+              <div class="k">MAE</div>
+              <div class="v" data-testid="mae-value">{{ "%.4f"|format(result.metrics.MAE) }}</div>
+            </div>
+            <div class="stat">
+              <div class="k">R² Score</div>
+              <div class="v" data-testid="r2-value">{{ "%.4f"|format(result.metrics.R2) }}</div>
+            </div>
+          </div>
+
+          <div class="plot-wrap" data-testid="plot-image-wrap">
+            <img src="{{ result.plot }}" alt="Regression trend line plot"/>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <footer>
+    Built with Flask · NumPy · Matplotlib &nbsp;·&nbsp; Manual regression formulas (no sklearn)
+  </footer>
+</div>
+</body>
+</html>
